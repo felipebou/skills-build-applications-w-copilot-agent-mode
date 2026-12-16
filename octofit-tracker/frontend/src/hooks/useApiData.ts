@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type ApiDataState<T> = {
   data: T | null;
@@ -7,7 +6,9 @@ type ApiDataState<T> = {
   hasError: boolean;
 };
 
-export function useApiData<T>(path: string) {
+type JsonLoader<T> = (path: string) => Promise<T>;
+
+export function useApiData<T>(path: string, loadData: JsonLoader<T>) {
   const [state, setState] = useState<ApiDataState<T>>({
     data: null,
     isLoading: true,
@@ -16,7 +17,7 @@ export function useApiData<T>(path: string) {
 
   useEffect(() => {
     let active = true;
-    getJson<T>(path)
+    loadData(path)
       .then((data) => {
         if (active) setState({ data, isLoading: false, hasError: false });
       })
@@ -26,7 +27,7 @@ export function useApiData<T>(path: string) {
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [path, loadData]);
 
   return state;
 }

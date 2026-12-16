@@ -1,3 +1,4 @@
+import { getJson } from '../api/client.js';
 import { useApiData } from '../hooks/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
@@ -5,7 +6,7 @@ type Team = { name: string; members: string[]; memberNames?: string[] };
 type TeamsResponse = { teams: Team[] };
 
 export default function Teams() {
-  const { data, isLoading, hasError } = useApiData<TeamsResponse>('/api/teams');
+  const { data, isLoading, hasError } = useApiData<TeamsResponse>('/api/teams', getJson<TeamsResponse>);
   const teams = data?.teams ?? [];
 
   return (

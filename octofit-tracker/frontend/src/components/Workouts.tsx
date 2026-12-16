@@ -1,3 +1,4 @@
+import { getJson } from '../api/client.js';
 import { useApiData } from '../hooks/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
@@ -6,7 +7,7 @@ type WorkoutSuggestionsResponse = { suggestions: WorkoutSuggestion[] };
 
 export default function Workouts() {
   const path = `/api/workouts/suggestions/${encodeURIComponent('mona@example.com')}`;
-  const { data, isLoading, hasError } = useApiData<WorkoutSuggestionsResponse>(path);
+  const { data, isLoading, hasError } = useApiData<WorkoutSuggestionsResponse>(path, getJson<WorkoutSuggestionsResponse>);
   const suggestions = data?.suggestions ?? [];
 
   return (
