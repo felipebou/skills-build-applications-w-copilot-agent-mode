@@ -1,7 +1,7 @@
 import { useApiData } from '../hooks/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
-type Team = { name: string; members: string[] };
+type Team = { name: string; members: string[]; memberNames?: string[] };
 type TeamsResponse = { teams: Team[] };
 
 export default function Teams() {
@@ -22,7 +22,9 @@ export default function Teams() {
           {teams.map((team, index) => (
             <li key={`${team.name}-${index}`}>
               <strong>{team.name}</strong>
-              {team.members.length > 0 && <span> — Members: {team.members.join(', ')}</span>}
+              {(team.memberNames ?? team.members).length > 0 && (
+                <span> — Members: {(team.memberNames ?? team.members).join(', ')}</span>
+              )}
             </li>
           ))}
         </ul>

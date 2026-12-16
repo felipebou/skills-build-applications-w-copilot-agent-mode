@@ -43,7 +43,17 @@ export async function createActivity(input: unknown) {
 }
 
 export async function listTeams() {
-  return Team.find().lean();
+  const teams = await Team.find().lean();
+  const memberIds = [...new Set(teams.flatMap((team) => team.members.map((member) => member.toString())))];
+  const users = await User.find({ _id: { $in: memberIds } }).select('_id name').lean();
+  const namesById = new Map(users.map((user) => [user._id.toString(), user.name]));
+
+  return teams.map((team) => ({
+    ...team,
+    memberNames: team.members
+      .map((member) => namesById.get(member.toString()))
+      .filter((name): name is string => name !== undefined),
+  }));
 }
 
 export async function createTeam(_input: unknown) {

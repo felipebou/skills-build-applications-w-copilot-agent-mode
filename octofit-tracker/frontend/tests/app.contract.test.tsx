@@ -50,6 +50,16 @@ describe('OctoFit presentation contract', () => {
     await waitFor(() => expect(screen.getByText(/Intervals/)).toBeInTheDocument());
   });
 
+  it('renders team member names rather than reference IDs', async () => {
+    const memberId = '6b2267ddf3ed1a3f36d63d55';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      teams: [{ name: 'Octocats', members: [memberId], memberNames: ['Mona'] }],
+    }), { status: 200 })));
+    renderRoute('/teams');
+    await waitFor(() => expect(screen.getByText(/Members: Mona/)).toBeInTheDocument());
+    expect(screen.queryByText(memberId)).not.toBeInTheDocument();
+  });
+
   it('requests workout suggestions for a specific user', async () => {
     renderRoute('/workouts');
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/)));
